@@ -1,0 +1,32 @@
+## .NET / Visual Studio / Rider
+bin/
+obj/
+out/
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.cache
+TestResults/
+BenchmarkDotNet.Artifacts/
+
+## Secrets and local configuration overrides
+appsettings.Local.json
+appsettings.*.Local.json
+secrets.json
+.env
+.env.*
+
+## OS and temporary files
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+QuickBite_Submission.zip
+QuickBite_FullStack_Submission.zip
+Frontend/node_modules/
+Frontend/dist/
+Frontend/.env.local

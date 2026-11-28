@@ -1,0 +1,47 @@
+global using System.ComponentModel.DataAnnotations;
+global using System.Data;
+global using System.IdentityModel.Tokens.Jwt;
+global using System.Linq.Expressions;
+global using System.Net.Mail;
+global using System.Security.Claims;
+global using System.Text;
+global using System.Text.Json.Serialization;
+global using System.Threading.RateLimiting;
+
+global using Microsoft.AspNetCore.Authentication;
+global using Microsoft.AspNetCore.Authentication.JwtBearer;
+global using Microsoft.AspNetCore.Authorization;
+global using Microsoft.AspNetCore.Diagnostics;
+global using Microsoft.AspNetCore.Mvc;
+global using Microsoft.AspNetCore.OpenApi;
+global using Microsoft.AspNetCore.RateLimiting;
+global using Microsoft.Data.SqlClient;
+global using Microsoft.EntityFrameworkCore;
+global using Microsoft.EntityFrameworkCore.ChangeTracking;
+global using Microsoft.EntityFrameworkCore.Metadata.Builders;
+global using Microsoft.EntityFrameworkCore.Storage;
+global using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+global using Microsoft.Extensions.Options;
+global using Microsoft.IdentityModel.Tokens;
+global using Microsoft.OpenApi;
+
+global using Scalar.AspNetCore;
+
+global using QuickBite.Api.Application.DTOs.Auth;
+global using QuickBite.Api.Application.DTOs.Categories;
+global using QuickBite.Api.Application.DTOs.Ingredients;
+global using QuickBite.Api.Application.DTOs.Orders;
+global using QuickBite.Api.Application.DTOs.Products;
+global using QuickBite.Api.Application.DTOs.Reports;
+global using QuickBite.Api.Application.DTOs.Users;
+global using QuickBite.Api.Application.Interfaces;
+global using QuickBite.Api.Application.Services;
+global using QuickBite.Api.Domain;
+global using QuickBite.Api.Domain.Entities;
+global using QuickBite.Api.Domain.Enums;
+global using QuickBite.Api.Infrastructure.Authentication;
+global using QuickBite.Api.Infrastructure.Configuration;
+global using QuickBite.Api.Infrastructure.Security;
+global using QuickBite.Api.Persistence;
+global using QuickBite.Api.Persistence.Repositories.Implementations;
+global using QuickBite.Api.Persistence.Repositories.Interfaces;

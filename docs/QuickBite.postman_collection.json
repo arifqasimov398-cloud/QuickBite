@@ -1,0 +1,585 @@
+{
+  "info": {
+    "_postman_id": "a6f7f1a1-5b9d-4d8e-9b14-quickbite-v1",
+    "name": "QuickBite Fast Food Ordering API",
+    "description": "Complete Postman v2.1 collection covering all implemented QuickBite Web API endpoints (Authentication, Categories, Ingredients, Products, Product Customization, Customer Orders, Admin Orders, Sales Reports, and Negative Validation Tests). Configure placeholder credentials in QuickBite.local.postman_environment.json before running.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5180" },
+    { "key": "adminEmail", "value": "admin@quickbite.local" },
+    { "key": "adminPassword", "value": "REPLACE_WITH_LOCAL_ADMIN_PASSWORD" },
+    { "key": "customerEmail", "value": "customer@example.com" },
+    { "key": "customerPassword", "value": "REPLACE_WITH_LOCAL_CUSTOMER_PASSWORD" },
+    { "key": "adminToken", "value": "" },
+    { "key": "customerToken", "value": "" },
+    { "key": "categoryId", "value": "" },
+    { "key": "ingredientId", "value": "" },
+    { "key": "onionIngredientId", "value": "" },
+    { "key": "cheeseIngredientId", "value": "" },
+    { "key": "productId", "value": "" },
+    { "key": "orderId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register Customer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Demo Customer\",\n  \"email\": \"{{customerEmail}}\",\n  \"password\": \"{{customerPassword}}\",\n  \"confirmPassword\": \"{{customerPassword}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login as Admin (auto-captures adminToken)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json();",
+                  "  pm.collectionVariables.set('adminToken', data.accessToken);",
+                  "  pm.environment.set('adminToken', data.accessToken);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login as Customer (auto-captures customerToken)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json();",
+                  "  pm.collectionVariables.set('customerToken', data.accessToken);",
+                  "  pm.environment.set('customerToken', data.accessToken);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{customerEmail}}\",\n  \"password\": \"{{customerPassword}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Current User Profile (/api/auth/me)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+            "url": "{{baseUrl}}/api/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Categories",
+      "item": [
+        {
+          "name": "[Public] Get Active Categories",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/categories" }
+        },
+        {
+          "name": "[Public] Get Active Category by ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/categories/{{categoryId}}" }
+        },
+        {
+          "name": "[Admin] Get All Categories",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/admin/categories"
+          }
+        },
+        {
+          "name": "[Admin] Create Category (auto-captures categoryId)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const id = pm.response.json().id;",
+                  "  pm.collectionVariables.set('categoryId', id);",
+                  "  pm.environment.set('categoryId', id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/admin/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Burgers\",\n  \"description\": \"Freshly grilled signature fast food burgers.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[Admin] Update Category",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/admin/categories/{{categoryId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Burgers\",\n  \"description\": \"Updated signature burgers description.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[Admin] Deactivate Category",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/admin/categories/{{categoryId}}/deactivate"
+          }
+        },
+        {
+          "name": "[Admin] Activate Category",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/admin/categories/{{categoryId}}/activate"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ingredients",
+      "item": [
+        {
+          "name": "[Admin] Get All Ingredients",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/admin/ingredients"
+          }
+        },
+        {
+          "name": "[Admin] Create Ingredient (auto-captures ingredientId)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const id = pm.response.json().id;",
+                  "  pm.collectionVariables.set('ingredientId', id);",
+                  "  pm.environment.set('ingredientId', id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/admin/ingredients",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Cheese\",\n  \"description\": \"Melted cheddar cheese slice.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[Admin] Get Ingredient by ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/admin/ingredients/{{ingredientId}}"
+          }
+        },
+        {
+          "name": "[Admin] Update Ingredient",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/admin/ingredients/{{ingredientId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Cheese\",\n  \"description\": \"Aged cheddar cheese slice.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[Admin] Deactivate Ingredient",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/admin/ingredients/{{ingredientId}}/deactivate"
+          }
+        },
+        {
+          "name": "[Admin] Activate Ingredient",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/admin/ingredients/{{ingredientId}}/activate"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Products",
+      "item": [
+        {
+          "name": "[Public] Get Grouped Menu",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/menu" }
+        },
+        {
+          "name": "[Public] Get Available Products (Filter & Search)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/products?search=Burger" }
+        },
+        {
+          "name": "[Public] Get Available Products by Category",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/categories/{{categoryId}}/products" }
+        },
+        {
+          "name": "[Public] Get Available Product Details",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/products/{{productId}}" }
+        },
+        {
+          "name": "[Admin] Get All Products",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/admin/products"
+          }
+        },
+        {
+          "name": "[Admin] Create Product (auto-captures productId)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const id = pm.response.json().id;",
+                  "  pm.collectionVariables.set('productId', id);",
+                  "  pm.environment.set('productId', id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/admin/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Cheeseburger\",\n  \"description\": \"Classic grilled beef cheeseburger.\",\n  \"basePrice\": 7.50,\n  \"categoryId\": \"{{categoryId}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[Admin] Configure Product Ingredients",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/admin/products/{{productId}}/ingredients",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ingredients\": [\n    {\n      \"ingredientId\": \"{{ingredientId}}\",\n      \"isDefault\": true,\n      \"isRequired\": false,\n      \"canRemove\": true,\n      \"canAdd\": true,\n      \"removalPrice\": 0.50,\n      \"additionPrice\": 1.00\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "[Admin] Activate Product",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/admin/products/{{productId}}/activate"
+          }
+        },
+        {
+          "name": "[Admin] Deactivate Product",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/admin/products/{{productId}}/deactivate"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Product Customization",
+      "item": [
+        {
+          "name": "[Customer] Preview Product Customization (Cheeseburger 8.30 x 2 = 16.60 AZN)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/products/{{productId}}/customize",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 2,\n  \"removedIngredientIds\": [\"{{onionIngredientId}}\"],\n  \"addedIngredientIds\": [\"{{cheeseIngredientId}}\"]\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Customer Orders",
+      "item": [
+        {
+          "name": "[Customer] Preview Order Pricing (Discounts & Delivery)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/orders/preview",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderType\": \"Delivery\",\n  \"deliveryAddress\": \"28 May Street 14, Baku\",\n  \"items\": [\n    {\n      \"productId\": \"{{productId}}\",\n      \"quantity\": 2,\n      \"removedIngredientIds\": [],\n      \"addedIngredientIds\": [\"{{ingredientId}}\"]\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "[Customer] Create Order (auto-captures orderId)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const id = pm.response.json().id;",
+                  "  pm.collectionVariables.set('orderId', id);",
+                  "  pm.environment.set('orderId', id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/orders",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderType\": \"Delivery\",\n  \"deliveryAddress\": \"28 May Street 14, Baku\",\n  \"items\": [\n    {\n      \"productId\": \"{{productId}}\",\n      \"quantity\": 2,\n      \"removedIngredientIds\": [],\n      \"addedIngredientIds\": [\"{{ingredientId}}\"]\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "[Customer] Get My Orders (Filtered, Sorted & Paginated)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+            "url": "{{baseUrl}}/api/orders?pageNumber=1&pageSize=20&sortBy=CreatedAt&sortDirection=Desc"
+          }
+        },
+        {
+          "name": "[Customer] Get My Order by ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+            "url": "{{baseUrl}}/api/orders/{{orderId}}"
+          }
+        },
+        {
+          "name": "[Customer] Cancel My Pending Order",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+            "url": "{{baseUrl}}/api/orders/{{orderId}}/cancel"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin Orders",
+      "item": [
+        {
+          "name": "[Admin] Get All Orders (Filtered, Sorted & Paginated)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/admin/orders?pageNumber=1&pageSize=20&sortBy=CreatedAt&sortDirection=Desc"
+          }
+        },
+        {
+          "name": "[Admin] Get Order Details by ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/admin/orders/{{orderId}}"
+          }
+        },
+        {
+          "name": "[Admin] Update Order Status (Confirmed)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/admin/orders/{{orderId}}/status",
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"Confirmed\"\n}" }
+          }
+        },
+        {
+          "name": "[Admin] Cancel Order (Pending or Confirmed only)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/admin/orders/{{orderId}}/cancel"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sales Reports",
+      "item": [
+        {
+          "name": "[Admin] General Sales Summary",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/admin/reports/sales-summary"
+          }
+        },
+        {
+          "name": "[Admin] General Sales Summary (UTC Date Interval)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/admin/reports/sales-summary?fromDate=2026-11-01&toDate=2026-11-30"
+          }
+        },
+        {
+          "name": "[Admin] Top 5 Best-Selling Products",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/admin/reports/top-selling-products"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Negative Validation Tests",
+      "item": [
+        {
+          "name": "[401] Unauthenticated Access to Protected Endpoint",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/auth/me" }
+        },
+        {
+          "name": "[403] Customer Accessing Admin Sales Report",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+            "url": "{{baseUrl}}/api/admin/reports/sales-summary"
+          }
+        },
+        {
+          "name": "[400] Client Price Tampering Rejected on Create Order",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/orders",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderType\": \"DineIn\",\n  \"totalAmount\": 0.01,\n  \"items\": [{\"productId\": \"{{productId}}\", \"quantity\": 1}]\n}"
+            }
+          }
+        },
+        {
+          "name": "[400] Delivery Order Without Address Rejected",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/orders/preview",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderType\": \"Delivery\",\n  \"deliveryAddress\": \"\",\n  \"items\": [{\"productId\": \"{{productId}}\", \"quantity\": 1}]\n}"
+            }
+          }
+        },
+        {
+          "name": "[400] Invalid Date Interval (fromDate > toDate)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/admin/reports/sales-summary?fromDate=2026-12-01&toDate=2026-11-01"
+          }
+        },
+        {
+          "name": "[400] Customer Passing customerId Query Parameter",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+            "url": "{{baseUrl}}/api/orders?customerId=00000000-0000-0000-0000-000000000001"
+          }
+        }
+      ]
+    }
+  ]
+}
